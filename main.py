@@ -28,18 +28,20 @@ destino.mkdir(parents=True, exist_ok=True)  # Crea la carpeta de destino si no e
 
 movidos = 0  # Contador de archivos movidos.
 
+# Esto evita colisiones entre archivos, si un archivo tiene el mismo nombre, le añade un número para evitar sobreescritura, la numeracion es secuencial.
 def resolver_colision(ruta_destino: Path) -> Path:
-            if not ruta_destino.exists():
+    if not ruta_destino.exists():
                 return ruta_destino
         
-            contador = 1
-            while True:
-                candidata = ruta_destino.with_name(f"{ruta_destino.stem}_{contador}{ruta_destino.suffix}")
-                if not candidata.exists():
-                    return candidata
-                contador += 1
+    contador = 1
+    while True:
+        candidata = ruta_destino.with_name(f"{ruta_destino.stem}_{contador}{ruta_destino.suffix}")
+        if not candidata.exists():
+            return candidata
+        contador += 1
 
 for archivo in p.iterdir():
+    
     if archivo.is_file():
         sufijo = archivo.suffix.lower()  # Obtiene la extensión en minúsculas.
         categoria = reglas.get(sufijo, "Otros")  # Obtiene la categoría, si no existe categoría solo lo asigna como "Otros".
@@ -51,13 +53,15 @@ for archivo in p.iterdir():
         if archivo.resolve() == ruta_final.resolve():  # Evita mover el archivo si ya está en la carpeta correcta.
             continue
 
-    ruta_final = resolver_colision(ruta_final)
-    
-    try:
-        shutil.move(str(archivo), str(ruta_final))
-        movidos += 1  # Incrementa el contador de archivos movidos.
-    except (OSError, shutil.Error) as e:
-        print(f"Error al mover el archivo {archivo.name}: {e}")
+        ruta_final = resolver_colision(ruta_final)
+        
+        try:
+            shutil.move(str(archivo), str(ruta_final))
+            movidos += 1  # Incrementa el contador de archivos movidos.
+        except (OSError, shutil.Error) as e:
+            print(f"Error al mover el archivo {archivo.name}: {e}")
 
 if movidos == 0:
     print("No se movió ningún archivo.")
+else:
+    print(f"Se movieron {movidos} archivos.")
