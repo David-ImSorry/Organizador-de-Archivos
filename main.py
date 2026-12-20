@@ -1,8 +1,11 @@
+# Esta cosa es para mover los archivos de un lugar a otro o algo así.
+import shutil
 # Esta cosa es para la implementación de la lectura de rutas o algo así.
 from pathlib import Path
 
 # Esta es la ruta donde pones los archivos para que los organice.
 p = Path('./ArchivosVanAqui')
+destino = Path('./ArchivosOrganizados')
 
 # Esta cosa es para clasificar los sufijos de los archivos y ponerlos en
 # una categoría. Es decir, DICCIONARIO.
@@ -20,8 +23,25 @@ reglas = {
 }
 
 # Esto revisa todo el contenido dentro de la ruta. El comando importante es "is_file".
+p.mkdir(parents=True, exist_ok=True)  # Crea la carpeta si no existe.
+destino.mkdir(parents=True, exist_ok=True)  # Crea la carpeta de destino si no existe.
+
+movidos = 0  # Contador de archivos movidos.
+
 for archivo in p.iterdir():
     if archivo.is_file():
         sufijo = archivo.suffix.lower()  # Obtiene la extensión en minúsculas.
-        categoria = reglas.get(sufijo, "Otros")  # Obtiene la categoría o "Otros".
-        print(archivo.name, "->", categoria)  # Imprime el nombre del archivo y su categoría.
+        categoria = reglas.get(sufijo, "Otros")  # Obtiene la categoría, si no existe categoría solo lo asigna como "Otros".
+    
+        carpeta_destino = destino / categoria  # Crea la ruta de destino para la categoría.
+        carpeta_destino.mkdir(parents=True, exist_ok=True)  # Crea la carpeta por si algún idiota decide borrarla.
+
+        ruta_final = carpeta_destino / archivo.name  # Crea la ruta final para mover el archivo.
+        if archivo.resolve() == ruta_final.resolve():  # Evita mover el archivo si ya está en la carpeta correcta.
+            continue
+        
+        shutil.move(str(archivo), str(ruta_final))
+        movidos += 1  # Incrementa el contador de archivos movidos.
+
+if movidos == 0:
+    print("No se movió ningún archivo.")
