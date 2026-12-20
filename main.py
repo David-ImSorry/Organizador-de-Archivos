@@ -28,6 +28,17 @@ destino.mkdir(parents=True, exist_ok=True)  # Crea la carpeta de destino si no e
 
 movidos = 0  # Contador de archivos movidos.
 
+def resolver_colision(ruta_destino: Path) -> Path:
+            if not ruta_destino.exists():
+                return ruta_destino
+        
+            contador = 1
+            while True:
+                candidata = ruta_destino.with_name(f"{ruta_destino.stem}_{contador}{ruta_destino.suffix}")
+                if not candidata.exists():
+                    return candidata
+                contador += 1
+
 for archivo in p.iterdir():
     if archivo.is_file():
         sufijo = archivo.suffix.lower()  # Obtiene la extensión en minúsculas.
@@ -39,9 +50,10 @@ for archivo in p.iterdir():
         ruta_final = carpeta_destino / archivo.name  # Crea la ruta final para mover el archivo.
         if archivo.resolve() == ruta_final.resolve():  # Evita mover el archivo si ya está en la carpeta correcta.
             continue
-        
-        shutil.move(str(archivo), str(ruta_final))
-        movidos += 1  # Incrementa el contador de archivos movidos.
+
+    ruta_final = resolver_colision(ruta_final)
+    shutil.move(str(archivo), str(ruta_final))
+    movidos += 1  # Incrementa el contador de archivos movidos.
 
 if movidos == 0:
     print("No se movió ningún archivo.")
