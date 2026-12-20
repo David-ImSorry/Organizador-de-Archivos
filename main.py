@@ -52,8 +52,12 @@ for archivo in p.iterdir():
             continue
 
     ruta_final = resolver_colision(ruta_final)
-    shutil.move(str(archivo), str(ruta_final))
-    movidos += 1  # Incrementa el contador de archivos movidos.
+    
+    try:
+        shutil.move(str(archivo), str(ruta_final))
+        movidos += 1  # Incrementa el contador de archivos movidos.
+    except (OSError, shutil.Error) as e:
+        print(f"Error al mover el archivo {archivo.name}: {e}")
 
 if movidos == 0:
     print("No se movió ningún archivo.")
